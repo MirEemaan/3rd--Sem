@@ -8,7 +8,6 @@ import networkx as nx
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
-
 # ------------------------------------------------------------
 # Graph data: each edge is (start_node, end_node, distance)
 # All distances must be non-negative for Dijkstra's algorithm.
