@@ -3,6 +3,9 @@
 #python "C:\Users\student\Documents\project\ai_shortest_path.py"
 #CMD: cd /d C:\Users\student\Documents\project
 # python ai_shortest_path.py
+
+
+
 import heapq
 import math
 import tkinter as tk
