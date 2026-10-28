@@ -1,8 +1,8 @@
 # TEST RUN 
 #python -m pip install networkx matplotlib
 #python "C:\Users\student\Documents\project\ai_shortest_path.py"
-
-
+#CMD: cd /d C:\Users\student\Documents\project
+# python ai_shortest_path.py
 import heapq
 import math
 import tkinter as tk
@@ -18,36 +18,46 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 # ============================================================
 # PROJECT: Shortest Path Optimization Using AI-Based Algorithms
 # ALGORITHM: A* (A-Star) Search
-# GRAPH: 8 Nodes (A to H)
+# TOTAL NODES: 12 (A to L)
 # ============================================================
 
-# Node coordinates determine their positions and edge weights.
+# Coordinates determine graph layout and edge weights.
 POSITIONS = {
-    "A": (0, 0),
-    "B": (2, 1),
-    "C": (1, 2),
-    "D": (4, 1),
-    "E": (5, 2),
-    "F": (7, 1),
-    "G": (8, 3),
-    "H": (10, 1),
+    "A": (0, 3),
+    "B": (2, 4),
+    "C": (2, 2),
+    "D": (4, 4),
+    "E": (4, 2),
+    "F": (6, 4),
+    "G": (6, 2),
+    "H": (8, 4),
+    "I": (8, 2),
+    "J": (10, 4),
+    "K": (10, 2),
+    "L": (12, 3),
 }
 
-# Connections between nodes (undirected).
+# Undirected connections between nodes.
 EDGES = [
     ("A", "B"),
     ("A", "C"),
-    ("C", "B"),
+    ("B", "C"),
     ("B", "D"),
-    ("C", "D"),
-    ("B", "E"),
+    ("C", "E"),
     ("D", "E"),
     ("D", "F"),
-    ("E", "F"),
-    ("F", "G"),
-    ("G", "H"),
     ("E", "G"),
-    ("D", "H"),
+    ("F", "G"),
+    ("F", "H"),
+    ("G", "I"),
+    ("H", "I"),
+    ("H", "J"),
+    ("I", "K"),
+    ("J", "K"),
+    ("J", "L"),
+    ("K", "L"),
+    ("D", "G"),
+    ("E", "F"),
 ]
 
 
@@ -59,7 +69,7 @@ def distance_between(a, b):
 
 
 def heuristic(node, goal):
-    """Estimate the remaining distance to the destination."""
+    """Estimate remaining distance to the destination."""
     return distance_between(node, goal)
 
 
@@ -69,20 +79,20 @@ def build_graph():
     graph.add_nodes_from(POSITIONS.keys())
 
     for u, v in EDGES:
-        weight = distance_between(u, v)
-        graph.add_edge(u, v, weight=weight)
+        graph.add_edge(
+            u, v,
+            weight=distance_between(u, v)
+        )
 
     return graph
 
 
 def a_star_search(graph, source, destination):
     """
-    Perform A* search.
+    Run A* search.
 
     Returns:
-        total_distance: shortest distance found
-        path: list of nodes in the route
-        expanded: number of expanded nodes
+        shortest_distance, path, expanded_nodes
     """
     if source not in graph or destination not in graph:
         return math.inf, [], 0
@@ -97,8 +107,10 @@ def a_star_search(graph, source, destination):
     closed = set()
     expanded = 0
 
-    # Priority queue: (estimated total cost, actual cost, node)
-    queue = [(heuristic(source, destination), 0.0, source)]
+    # Queue items: (estimated total cost, actual cost, node)
+    queue = [
+        (heuristic(source, destination), 0.0, source)
+    ]
 
     while queue:
         _, current_g, current = heapq.heappop(queue)
@@ -125,7 +137,7 @@ def a_star_search(graph, source, destination):
             if neighbor in closed:
                 continue
 
-            tentative_g = g_score[current] + data["weight"]
+            tentative_g = current_g + data["weight"]
 
             if tentative_g < g_score[neighbor]:
                 came_from[neighbor] = current
@@ -144,18 +156,19 @@ def a_star_search(graph, source, destination):
 
 
 class ShortestPathApp:
+
     def __init__(self, root):
         self.root = root
         self.root.title(
-            "AI-Based Shortest Path Optimization - A* Algorithm"
+            "AI-Based Shortest Path Optimization - A* Search"
         )
-        self.root.geometry("1050x760")
-        self.root.minsize(820, 620)
+        self.root.geometry("1100x800")
+        self.root.minsize(850, 650)
 
         self.graph = build_graph()
         self.nodes = sorted(self.graph.nodes)
 
-        # Title
+        # Heading
         ttk.Label(
             root,
             text="AI-Based Shortest Path Optimization",
@@ -164,17 +177,17 @@ class ShortestPathApp:
 
         ttk.Label(
             root,
-            text="Intelligent route finding using the A* Search Algorithm",
+            text="A* Search Algorithm | 12 Nodes (A-L)",
             font=("Arial", 10)
-        ).pack(pady=(0, 12))
+        ).pack(pady=(0, 10))
 
         # Controls
         controls = ttk.Frame(root, padding=8)
         controls.pack(fill="x")
 
-        ttk.Label(controls, text="Source:").pack(
-            side="left", padx=(5, 6)
-        )
+        ttk.Label(
+            controls, text="Source:"
+        ).pack(side="left", padx=(5, 6))
 
         self.source_var = tk.StringVar(value="A")
 
@@ -187,11 +200,11 @@ class ShortestPathApp:
         )
         self.source_box.pack(side="left", padx=(0, 18))
 
-        ttk.Label(controls, text="Destination:").pack(
-            side="left", padx=(0, 6)
-        )
+        ttk.Label(
+            controls, text="Destination:"
+        ).pack(side="left", padx=(0, 6))
 
-        self.destination_var = tk.StringVar(value="H")
+        self.destination_var = tk.StringVar(value="L")
 
         self.destination_box = ttk.Combobox(
             controls,
@@ -216,25 +229,29 @@ class ShortestPathApp:
 
         # Result display
         self.result_var = tk.StringVar(
-            value="Choose a source and destination, then find a path."
+            value="Select a source and destination to begin."
         )
 
         ttk.Label(
             root,
             textvariable=self.result_var,
             font=("Arial", 10, "bold"),
-            wraplength=980,
+            wraplength=1030,
             justify="left"
-        ).pack(fill="x", padx=16, pady=10)
+        ).pack(fill="x", padx=16, pady=8)
 
-        # Graph canvas
-        self.figure, self.ax = plt.subplots(figsize=(9.5, 5.5))
+        # Graph display
+        self.figure, self.ax = plt.subplots(figsize=(10, 6))
+
         self.canvas = FigureCanvasTkAgg(
             self.figure, master=root
         )
 
         self.canvas.get_tk_widget().pack(
-            fill="both", expand=True, padx=12, pady=8
+            fill="both",
+            expand=True,
+            padx=12,
+            pady=8
         )
 
         self.draw_graph()
@@ -242,7 +259,7 @@ class ShortestPathApp:
     def draw_graph(
         self, path=None, source=None, destination=None
     ):
-        """Draw the graph and highlight the selected path."""
+        """Draw the weighted graph and highlight the route."""
         self.ax.clear()
         path = path or []
 
@@ -289,7 +306,7 @@ class ShortestPathApp:
             POSITIONS,
             ax=self.ax,
             node_color=node_colors,
-            node_size=1050,
+            node_size=850,
             edgecolors="#334155",
             linewidths=1.3
         )
@@ -298,12 +315,12 @@ class ShortestPathApp:
             self.graph,
             POSITIONS,
             ax=self.ax,
-            font_size=12,
+            font_size=11,
             font_weight="bold"
         )
 
         edge_labels = {
-            (u, v): f"{data['weight']:.2f}"
+            (u, v): f"{data['weight']:.1f}"
             for u, v, data in self.graph.edges(data=True)
         }
 
@@ -317,7 +334,7 @@ class ShortestPathApp:
         )
 
         self.ax.set_title(
-            "Weighted Graph - Red Edges Show the Optimal Route"
+            "Weighted Graph - Red Edges Show the Optimal Path"
         )
         self.ax.axis("off")
 
@@ -331,7 +348,7 @@ class ShortestPathApp:
         if source not in self.graph or destination not in self.graph:
             messagebox.showerror(
                 "Invalid Selection",
-                "Please choose valid source and destination nodes."
+                "Please select valid graph nodes."
             )
             return
 
@@ -365,10 +382,10 @@ class ShortestPathApp:
 
     def reset_graph(self):
         self.source_var.set("A")
-        self.destination_var.set("H")
+        self.destination_var.set("L")
 
         self.result_var.set(
-            "Graph reset. Choose nodes to find another route."
+            "Graph reset. Select nodes to find another route."
         )
 
         self.draw_graph()
@@ -378,5 +395,3 @@ if __name__ == "__main__":
     root = tk.Tk()
     app = ShortestPathApp(root)
     root.mainloop()
-
-                                              
