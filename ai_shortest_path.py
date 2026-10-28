@@ -1,6 +1,6 @@
 # TEST RUN 
 #python -m pip install networkx matplotlib
-#python "C:\Users\student\Documents\project\ai_shortest_path.py"
+#python C:\Users\student\Documents\project\ai_shortest_path.py
 #CMD: cd /d C:\Users\student\Documents\project
 # python ai_shortest_path.py
 
